@@ -1,0 +1,13 @@
+= Changelog
+
+== 0.1.0 (2026-12-30)
+
+=== Added
+
+* Companion zero-console daemon (`keywardd`) monitoring Windows `ssh-agent` service (SCM + `\\.\pipe\openssh-ssh-agent`) and POSIX `SSH_AUTH_SOCK`.
+* Native auto-expiring OS notifications defaulting to **10 minutes** (`600s` TTL) with cooldown deduplication and click-to-open `keyward://` protocol activation.
+* Typed Protobuf binary IPC via `dlang-supplemental/protorpc` over Windows Named Pipes (`pipe://devcentr-keyward`, rejecting remote clients) and POSIX Unix domain sockets (`unix://devcentr-keyward`).
+* Native DevCentr desktop suite (`keyward`) with Overview, Keys, Hosts (`~/.ssh/config` editor + TCP latency probe), Notifications history, and `SettingsShell` (Appearance, Daemon & Alerts, Updates & Diagnostics, What's new).
+* FreeCLI CLI with `--json`, `prohelp` `help.kdl`, `--self-test`, `--dump-shots`, and `keyward profile-snippet`.
+* Ibex NSIS Windows installer (`DevCentr.Keyward`) registering `keyward` and `keywardd` canonical shims.
+* Custom Cobalt-Sapphire Keyward SVG logo family (`glyph`, `mark`, `mono`), multi-size `.ico`, and compiled Win32 icon resource.

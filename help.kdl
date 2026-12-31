@@ -1,0 +1,57 @@
+command "keyward" {
+    title "keyward (Keyward SSH Suite)"
+    summary "Desktop GUI, CLI, and companion daemon (keywardd) for SSH agent monitoring, expiring notifications, keys, and ~/.ssh/config hosts."
+    homepage "https://github.com/dev-centr/keyward"
+    issues "https://github.com/dev-centr/keyward/issues"
+    background "#0B1222"
+    topic "examples" {
+        summary "Quick examples"
+        inline #true
+        example "Launch desktop suite" "keyward"
+        example "Check live agent & daemon status" "keyward status --json"
+        example "Run check with 10-minute expiring toast" "keyward check --notify --ttl 600"
+        example "List loaded and discovered SSH keys" "keyward keys list --json"
+        example "List configured ~/.ssh/config hosts" "keyward hosts list --json"
+        example "Print detached PowerShell profile snippet" "keyward profile-snippet"
+        example "Start background daemon" "keyward daemon start"
+    }
+    topic "commands" {
+        summary "Subcommands"
+        inline #true
+        topic "status" {
+            summary "Show ssh-agent service state, pipe reachability, loaded key count, host count, and daemon IPC health."
+            option "--json" "Emit machine-readable JSON."
+        }
+        topic "check" {
+            depends-on "status"
+            summary "Check ssh-agent health and optionally send an auto-expiring OS notification."
+            option "--notify" "Send an expiring notification with the current status."
+            option "--ttl=<sec>" "Notification expiration in seconds (default 600)."
+            option "--dry-run" "Record without triggering OS toast UI."
+            option "--json" "Emit JSON."
+        }
+        topic "keys" {
+            depends-on "check"
+            summary "Manage SSH agent keys (list, add, remove, remove-all, generate)."
+            option "--json" "Emit JSON."
+        }
+        topic "hosts" {
+            depends-on "keys"
+            summary "Inspect, edit, and test ~/.ssh/config host entries (list, upsert, delete, test)."
+            option "--json" "Emit JSON."
+        }
+        topic "daemon" {
+            depends-on "hosts"
+            summary "Control the keywardd background daemon (start, stop, restart, status, install-startup, uninstall-startup)."
+            option "--json" "Emit JSON."
+        }
+        topic "profile-snippet" {
+            depends-on "daemon"
+            summary "Print the zero-delay detached PowerShell/pwsh profile snippet."
+        }
+        topic "gui" {
+            depends-on "profile-snippet"
+            summary "Launch the native Keyward desktop application."
+        }
+    }
+}

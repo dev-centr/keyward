@@ -1,0 +1,33 @@
+installer {
+    name "Keyward"
+    version "0.1.0"
+    id "DevCentr.Keyward"
+    publisher "DevCentr"
+    description "SSH agent monitor daemon with expiring notifications and native key/host management GUI"
+    plugin "nsis"
+    app-kind "gui"
+    exe "keyward.exe"
+    path-mode "shim"
+    shim-scope "user"
+    extras {
+        installDir "$LOCALAPPDATA\\Programs\\DevCentr\\Keyward"
+        outFile "Keyward-0.1.0-windows-x64-setup.exe"
+        startMenuName "Keyward"
+        startMenuComment "SSH agent monitor, expiring notifications, and key/host suite"
+        iconFile "keyward.ico"
+        productCode "{9C4A7E21-5B18-4D90-A72E-6F38D12C4501}"
+        requestExecutionLevel "user"
+        upgradeCode "{2F81B4C6-8E3A-4F02-9B15-7D49A20E6701}"
+    }
+    files {
+        file "keyward.exe"
+        file "keywardd.exe"
+        file "keyward.ico"
+        file "LICENSE"
+        file "README.md"
+    }
+    shims {
+        shim "keyward" target="keyward.exe"
+        shim "keywardd" target="keywardd.exe"
+    }
+}

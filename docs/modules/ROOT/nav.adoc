@@ -1,0 +1,3 @@
+* xref:index.adoc[Overview]
+* xref:shell-integration.adoc[Zero-delay shell integration]
+* xref:ipc-protocol.adoc[Protobuf IPC protocol]

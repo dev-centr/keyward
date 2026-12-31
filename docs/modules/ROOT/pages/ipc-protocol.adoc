@@ -1,0 +1,27 @@
+= Protobuf IPC protocol
+:description: Typed keyward.v1.AgentService RPC contract powered by dlang-supplemental/protorpc.
+
+All communication between `keyward` (GUI/CLI) and `keywardd` (daemon) uses pure-D Protobuf binary wire encoding validated at compile time with `validateProtoSchema!T()`.
+
+== Service methods (`keyward.v1.AgentService/*`)
+
+[cols="2,1,1,3"]
+|===
+| Method | Request | Response | Purpose
+
+| `GetStatus` | `EmptyReq` | `StatusResp` | Read cached live status and daemon metadata.
+| `RefreshStatus` | `EmptyReq` | `StatusResp` | Force fresh `ssh-agent`, key, and host probe.
+| `ListKeys` | `EmptyReq` | `ListKeysResp` | Return loaded agent keys and discovered disk keys.
+| `AddKey` | `AddKeyReq` | `ActionResp` | Load a key into `ssh-agent` (`SSH_ASKPASS_REQUIRE=never`).
+| `RemoveKey` | `RemoveKeyReq` | `ActionResp` | Unload a key from `ssh-agent`.
+| `RemoveAllKeys` | `EmptyReq` | `ActionResp` | Unload all keys from `ssh-agent`.
+| `ListHosts` | `EmptyReq` | `ListHostsResp` | Parse `~/.ssh/config` host blocks.
+| `UpsertHost` | `UpsertHostReq` | `ActionResp` | Atomically create or update a host block.
+| `DeleteHost` | `DeleteHostReq` | `ActionResp` | Atomically remove a host block.
+| `TestHost` | `TestHostReq` | `TestHostResp` | Run `ssh -G` and measure TCP handshake latency.
+| `StartAgent` | `EmptyReq` | `ActionResp` | Start the Windows `ssh-agent` service.
+| `NotifyStatus` | `NotifyReq` | `NotifyRecord` | Dispatch an auto-expiring OS notification.
+| `ShellPing` | `ShellPingReq` | `NotifyRecord` | Fast shell-startup health check ping.
+| `ListNotifications` | `EmptyReq` | `ListNotificationsResp` | Return recent alert ring buffer with expiry times.
+| `Shutdown` | `EmptyReq` | `ActionResp` | Gracefully stop `keywardd`.
+|===

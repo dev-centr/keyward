@@ -1,0 +1,23 @@
+= Zero-delay shell integration
+:description: Move ssh-agent checks off your PowerShell/pwsh startup critical path using keywardd.
+
+Synchronous `ssh-add -l` calls inside shell startup profiles add 70–100+ ms on every new tab and can misreport status on Windows OpenSSH where `SSH_AUTH_SOCK` is unset.
+
+== PowerShell / pwsh profile snippet
+
+Generate the snippet anytime with `keyward profile-snippet`:
+
+[source,powershell]
+----
+if ($env:CI -ne 'true') {
+    $__kw = Join-Path $env:LOCALAPPDATA 'Programs\DevCentr\Keyward\keywardd.exe'
+    if (Test-Path -LiteralPath $__kw) {
+        $__psi = [System.Diagnostics.ProcessStartInfo]::new($__kw, '--on-shell-open')
+        $__psi.UseShellExecute = $true
+        $__psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+        try { [void][System.Diagnostics.Process]::Start($__psi) } catch { }
+    }
+}
+----
+
+When `keywardd` is already running, `--on-shell-open` sends a single `ShellPing` RPC over the local Named Pipe and exits immediately. If an issue is detected (for example, `ssh-agent` is stopped or 0 keys are loaded), `keywardd` dispatches a native Windows Toast notification that expires automatically after 10 minutes (`600s`).

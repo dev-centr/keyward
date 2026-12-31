@@ -1,0 +1,25 @@
+= Keyward
+:description: Zero-delay SSH agent monitor daemon with 10-minute expiring notifications and a native key & host management desktop suite.
+
+Keyward is the DevCentr SSH agent companion suite composed of two native D binaries:
+
+* *`keywardd`* — lightweight background daemon monitoring `ssh-agent`, deduplicating alerts, and dispatching auto-expiring OS notifications (default `600s` / 10 minutes).
+* *`keyward`* — native DevCentr desktop GUI and FreeCLI CLI communicating with `keywardd` over typed Protobuf binary IPC (`protorpc`).
+
+== Architecture
+
+image::keyward-architecture.svg["Keyward architecture showing detached PowerShell launch, keyward GUI/CLI talking to keywardd via protorpc named pipe, OpenSSH ssh-agent monitoring, and 10-minute expiring OS notifications"]
+
+Keyward uses `dlang-supplemental/protorpc` with local-only transports:
+
+* Windows: Named Pipe `\\.\pipe\devcentr-keyward` (`PIPE_REJECT_REMOTE_CLIENTS_FLAG`).
+* POSIX: Unix Domain Socket `unix://devcentr-keyward`.
+* Unit tests: in-memory `mem://`.
+
+Private key contents are never read, logged, stored, or transmitted by Keyward. Key metadata is parsed strictly from companion `.pub` files (`ssh-keygen -lf`) and `ssh-add -l`.
+
+== Quick links
+
+* xref:shell-integration.adoc[Zero-delay shell integration]
+* xref:ipc-protocol.adoc[Protobuf IPC protocol]
+* link:https://github.com/dev-centr/keyward[GitHub repository]

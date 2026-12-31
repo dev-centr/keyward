@@ -1,0 +1,28 @@
+name: Notify Docs Hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger docs-source-updated on dev-centr/docs
+        env:
+          DOCS_DISPATCH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "${DOCS_DISPATCH_TOKEN:-}" ]; then
+            echo "::warning::DOCS_DISPATCH_TOKEN secret missing — skipping docs hub dispatch."
+            exit 0
+          fi
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${DOCS_DISPATCH_TOKEN}" \
+            https://api.github.com/repos/dev-centr/docs/dispatches \
+            -d '{"event_type":"docs-source-updated","client_payload":{"repo":"dev-centr/keyward"}}'

@@ -1,0 +1,83 @@
+name "keyward"
+description "DevCentr SSH agent monitor daemon with expiring notifications and native key/host management desktop suite"
+authors "DevCentr contributors"
+copyright "Copyright (c) 2026 DevCentr"
+license "MIT"
+version "0.1.0"
+
+dependency "dui" version="~>0.8.8"
+dependency "devcentr-ui" repository="git+https://github.com/dev-centr/devcentr-ui.git" version="76cf595d633636904667186a8629351b08182092"
+dependency "dew" version="~>0.1.27"
+dependency "app-essentials" version="~>0.2.0"
+dependency "protorpc" version="~>0.1.1"
+dependency "prohelp" version="~>0.9.0"
+dependency "kdl" version="~>0.2.0"
+dependency "tgc" version="~>0.2.0"
+
+targetType "executable"
+targetName "keyward"
+mainSourceFile "source/app.d"
+sourcePaths "source"
+importPaths "source"
+stringImportPaths "." "assets" "assets/icons"
+
+configuration "windowed" {
+	targetType "executable"
+	targetName "keyward"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/daemon_main.d"
+	versions "KeywardWindowed" "Tgc_default"
+	lflags "/SUBSYSTEM:WINDOWS" "/ENTRY:wmainCRTStartup" "assets/icons/keyward.res" platform="windows-ldc"
+	libs "user32" "gdi32" "advapi32" "shell32" "ole32" "dwmapi" "ws2_32" "winhttp" platform="windows"
+	libs "dl" platform="linux"
+}
+
+configuration "cli" {
+	targetType "executable"
+	targetName "keyward"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/daemon_main.d"
+	versions "DewHeadless" "Tgc_default"
+	libs "user32" "gdi32" "advapi32" "shell32" "ole32" "ws2_32" "winhttp" platform="windows"
+	libs "dl" platform="linux"
+}
+
+configuration "daemon" {
+	targetType "executable"
+	targetName "keywardd"
+	mainSourceFile "source/daemon_main.d"
+	excludedSourceFiles "source/app.d" "source/keyward/gui.d" "source/keyward/win32_host.d" "source/keyward/ui_kit.d"
+	versions "DewHeadless" "KeywardDaemon" "Tgc_default"
+	lflags "/SUBSYSTEM:WINDOWS" "/ENTRY:wmainCRTStartup" "assets/icons/keyward.res" platform="windows-ldc"
+	libs "user32" "advapi32" "shell32" "ole32" "ws2_32" platform="windows"
+	libs "dl" platform="linux"
+}
+
+configuration "daemon-cli" {
+	targetType "executable"
+	targetName "keywardd"
+	mainSourceFile "source/daemon_main.d"
+	excludedSourceFiles "source/app.d" "source/keyward/gui.d" "source/keyward/win32_host.d" "source/keyward/ui_kit.d"
+	versions "DewHeadless" "KeywardDaemon" "Tgc_default"
+	libs "user32" "advapi32" "shell32" "ole32" "ws2_32" platform="windows"
+	libs "dl" platform="linux"
+}
+
+configuration "probe" {
+	targetType "executable"
+	targetName "keyward-probe"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/daemon_main.d"
+	versions "DewHeadless" "UiTestProbe" "Tgc_default"
+	libs "user32" "gdi32" "advapi32" "shell32" "ole32" "ws2_32" "winhttp" platform="windows"
+	libs "dl" platform="linux"
+}
+
+configuration "unittest" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+	excludedSourceFiles "source/daemon_main.d"
+	versions "DewHeadless" "KeywardTest" "Tgc_default"
+	libs "user32" "gdi32" "advapi32" "shell32" "ole32" "ws2_32" "winhttp" platform="windows"
+	libs "dl" platform="linux"
+}

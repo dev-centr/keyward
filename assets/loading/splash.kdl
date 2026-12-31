@@ -1,0 +1,6 @@
+splash {
+    name "Keyward"
+    subtitle "Checking SSH agent…"
+    accent "#0EA5E9"
+    style "orbital"
+}

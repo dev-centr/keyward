@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+
+      - name: Run unit tests
+        run: dub test --compiler=ldc2
+
+      - name: Build daemon & CLI
+        run: |
+          dub build -c daemon-cli --compiler=ldc2 --build=release
+          dub build -c cli --compiler=ldc2 --build=release
+
+      - name: Build UiTestProbe target
+        run: dub build -c probe --compiler=ldc2
+
+      - name: Build Windows GUI & daemon & run headless self-test
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          dub build -c daemon --compiler=ldc2 --build=release
+          dub build -c windowed --compiler=ldc2 --build=release
+          .\keyward.exe --self-test

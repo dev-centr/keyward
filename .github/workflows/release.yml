@@ -1,0 +1,166 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.triplet }})
+    runs-on: ${{ matrix.runs_on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - triplet: windows-x64
+            runs_on: windows-latest
+          - triplet: linux-x64
+            runs_on: ubuntu-latest
+          - triplet: macos-arm64
+            runs_on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          $want = (Get-Content -Raw VERSION).Trim()
+          $tag = $env:TAG_NAME.TrimStart("v")
+          if ($want -ne $tag) { throw "Tag v$tag does not match VERSION ($want)." }
+
+      - uses: dlang-community/setup-dlang@v2
+        with:
+          compiler: ldc-latest
+
+      - name: Build Windows binaries & Ibex NSIS installer
+        if: matrix.triplet == 'windows-x64'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = (Get-Content -Raw VERSION).Trim()
+          dub test --compiler=ldc2
+          dub build -c daemon --compiler=ldc2 --build=release
+          dub build -c windowed --compiler=ldc2 --build=release
+          .\keyward.exe --self-test
+
+          New-Item -ItemType Directory -Force -Path dist/pkg | Out-Null
+          Copy-Item keyward.exe, keywardd.exe, assets/icons/keyward.ico, LICENSE, README.md, VERSION dist/pkg/
+          Compress-Archive -Path dist/pkg/* -DestinationPath "dist/keyward-$ver-windows-x64.zip" -Force
+
+          choco install nsis --no-progress -y
+          $ibexSrc = Join-Path $env:RUNNER_TEMP 'ibex-src'
+          git clone --depth 1 https://github.com/dev-centr/ibex-install-builder.git $ibexSrc
+          dub build --root="$ibexSrc" --compiler=ldc2 --build=release
+          dub build --root="$ibexSrc" -c osh-shim --compiler=ldc2 --build=release
+          $env:OSH_SHIM_STUB = (Join-Path $ibexSrc 'osh-shim.exe')
+          $stage = Join-Path $env:RUNNER_TEMP 'keyward-stage'
+          if (Test-Path -LiteralPath $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item keyward.exe, keywardd.exe, assets/icons/keyward.ico, LICENSE, README.md $stage/
+          $kdl = [IO.File]::ReadAllText((Resolve-Path installer.kdl))
+          $kdl = $kdl -replace 'version "[^"]+"', "version `"$ver`""
+          $kdl = $kdl -replace 'outFile "[^"]+"', "outFile `"Keyward-$ver-windows-x64-setup.exe`""
+          [IO.File]::WriteAllText((Join-Path $stage "installer.kdl"), $kdl, [Text.UTF8Encoding]::new($false))
+          & (Join-Path $ibexSrc 'ibex.exe') build $stage --plugin=nsis
+          if ($LASTEXITCODE -ne 0) { throw "Ibex build failed ($LASTEXITCODE)" }
+          Copy-Item (Join-Path $stage "dist\Keyward-$ver-windows-x64-setup.exe") dist/ -Force
+
+      - name: Build POSIX binaries & archive
+        if: matrix.triplet != 'windows-x64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="$(tr -d '[:space:]' < VERSION)"
+          dub test --compiler=ldc2
+          dub build -c daemon-cli --compiler=ldc2 --build=release
+          dub build -c cli --compiler=ldc2 --build=release
+          mkdir -p dist/pkg
+          cp keyward keywardd LICENSE README.md VERSION dist/pkg/
+          tar -C dist/pkg -czf "dist/keyward-${ver}-${{ matrix.triplet }}.tar.gz" .
+
+      - name: Upload per-triplet artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-${{ matrix.triplet }}
+          retention-days: 1
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*-setup.exe
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd artifacts
+          sha256sum * | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Emit update feed manifest (latest.json)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = (Get-Content -Raw VERSION).Trim()
+          $tag = "v$ver"
+          git clone --depth 1 https://github.com/dev-centr/app-essentials.git "$env:RUNNER_TEMP/app-essentials"
+          pwsh -NoProfile -File "$env:RUNNER_TEMP/app-essentials/scripts/emit-update-feed.ps1" `
+            -App "keyward" `
+            -Version $ver `
+            -Repo "dev-centr/keyward" `
+            -Tag $tag `
+            -ArtifactsDir "artifacts" `
+            -OutDir "artifacts"
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: artifacts/*
+
+  publish-winget:
+    name: Publish WinGet Package
+    needs: publish
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check WINGET_TOKEN
+        id: gate
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -z "${WINGET_TOKEN:-}" ]; then
+            echo "::warning::WINGET_TOKEN secret missing — skipping winget update."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Submit DevCentr.Keyward to microsoft/winget-pkgs
+        if: steps.gate.outputs.ok == 'true'
+        continue-on-error: true
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: DevCentr.Keyward
+          installers-regex: '^Keyward-.*-windows-x64-setup\.exe$'
+          release-tag: ${{ github.ref_name }}
+          token: ${{ secrets.WINGET_TOKEN }}
+          fork-user: AMDphreak

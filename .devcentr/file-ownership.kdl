@@ -1,0 +1,22 @@
+catalog "file-ownership" version "1" {
+    owner "dev-centr/keyward" {
+        repository "https://github.com/dev-centr/keyward"
+        icon "assets/icons/keyward.ico"
+        file "help.kdl" {
+            scope sole
+            role "FreeCLI prohelp command manual rendered for keyward CLI help."
+        }
+        file "installer.kdl" {
+            scope sole
+            role "Ibex installer manifest defining the Windows NSIS package and keyward/keywardd shims."
+        }
+        file "assets/changelog.kdl" {
+            scope sole
+            role "Structured in-app What's new release highlights rendered inside Settings."
+        }
+        file "config.kdl" {
+            scope sole
+            role "Per-user Keyward daemon, notification TTL/cooldown, and UI preferences."
+        }
+    }
+}

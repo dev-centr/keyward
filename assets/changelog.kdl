@@ -1,0 +1,36 @@
+release "0.1.0" {
+    summary "Introduces Keyward — a lightweight SSH agent monitor daemon (keywardd) with 10-minute auto-expiring notifications and a native desktop suite (keyward) backed by protorpc Protobuf IPC."
+    full-notes-host "GitHub"
+    full-notes-url "https://github.com/dev-centr/keyward/releases/tag/v0.1.0"
+    item {
+        icon "zap"
+        title "Zero-delay shell startup monitoring"
+        body "Launch keywardd detached from your PowerShell profile so SSH agent checks never slow down new terminals."
+        setting-target "settings.daemon"
+        action-label "Open this setting"
+    }
+    item {
+        icon "bell"
+        title "Auto-expiring 10-minute notifications"
+        body "Alerts automatically expire from Action Center after 10 minutes by default, with cooldown deduplication so opening multiple tabs never spams you."
+        setting-target "settings.daemon"
+        action-label "Open this setting"
+    }
+    item {
+        icon "key"
+        title "Unified key and host management"
+        body "Inspect loaded ssh-agent keys, discover ~/.ssh and IdentityFile keys, generate Ed25519 keys, and edit ~/.ssh/config hosts with TCP latency checks."
+    }
+    item {
+        icon "cpu"
+        title "Typed Protobuf IPC over named pipes"
+        body "The GUI and CLI talk to keywardd through protorpc over local Windows Named Pipes (rejecting remote clients) or POSIX Unix domain sockets."
+    }
+    item {
+        icon "palette"
+        title "DevCentr Cobalt-Sapphire theming"
+        body "Frame-synced light/dark mode, custom Cobalt-Sapphire Luma+Chroma accent, and backdrop styles live in Settings."
+        setting-target "settings.appearance"
+        action-label "Open this setting"
+    }
+}
