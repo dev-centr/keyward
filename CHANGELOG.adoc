@@ -6,6 +6,7 @@
 
 * A Keyward command started from a file manager shows a notice window with the command output.
 * The notice names the window `Keyward` and does not open it.
+* The notice stays open after the command exits, with the captured output still readable.
 
 == 2026-12-31
 
