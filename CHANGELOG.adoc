@@ -10,6 +10,7 @@
 
 * A Keyward command started from a file manager shows a notice window with the command output.
 * The notice names the window `Keyward` and does not open it.
+* Starting `keywardd` from a file manager shows the same kind of notice. Closing it leaves the daemon running. A shell-profile start with `--on-shell-open` does not open the notice.
 * The notice stays open after the command exits, with the captured output still readable.
 
 == 2026-12-31

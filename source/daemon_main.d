@@ -21,6 +21,8 @@ import keyward.daemon;
 import keyward.notify : registerWindowsNotificationIdentity;
 import keyward.proto;
 import keyward.versioninfo;
+import dui.cli_launch : CliLaunchSpec;
+import dui.window.cli_launch_window : cliLaunchNoticeFlag, runCliWithLaunchWindow, runServiceWithLaunchWindow;
 
 version (Windows)
 {
@@ -45,6 +47,23 @@ private bool hasArg(string[] args, string flag) @safe pure
 }
 
 int main(string[] args)
+{
+    CliLaunchSpec spec;
+    spec.toolName = "Keyward daemon";
+    spec.designatedGuiTitle = "Keyward";
+    if (args.length > 1 && args[1] == cliLaunchNoticeFlag)
+        return runCliWithLaunchWindow(spec, () => 0);
+    const bool versionOrHelp = hasArg(args, "--version") || hasArg(args, "-V")
+        || hasArg(args, "--help") || hasArg(args, "-h");
+    // A shell profile starts this with --on-shell-open. Leave that path alone.
+    if (hasArg(args, "--on-shell-open"))
+        return runKeywardDaemon(args);
+    if (versionOrHelp)
+        return runCliWithLaunchWindow(spec, () => runKeywardDaemon(args));
+    return runServiceWithLaunchWindow(spec, () => runKeywardDaemon(args));
+}
+
+int runKeywardDaemon(string[] args)
 {
     const bool onShellOpen = hasArg(args, "--on-shell-open");
     const bool notifyHealthy = hasArg(args, "--notify-healthy");
