@@ -20,6 +20,8 @@ import keyward.notify : NotificationManager;
 import keyward.proto;
 import keyward.ssh_backend;
 import keyward.versioninfo;
+import dui.cli_launch : CliLaunchSpec;
+import dui.window.cli_launch_window : runCliWithLaunchWindow;
 
 private immutable string embeddedHelpKdl = import("help.kdl");
 
@@ -107,6 +109,17 @@ int main(string[] args)
     if (args[1].toLower.startsWith("keyward://"))
         return launchGui(parseDeepLink(args[1]));
 
+    if (args[1] == "gui")
+        return launchGui(Screen.overview);
+
+    CliLaunchSpec spec;
+    spec.toolName = "Keyward";
+    spec.designatedGuiTitle = "Keyward";
+    return runCliWithLaunchWindow(spec, () => runKeywardCli(args));
+}
+
+int runKeywardCli(string[] args)
+{
     attachParentConsoleIfAny();
 
     if (args[1] == "--version" || args[1] == "-V")
