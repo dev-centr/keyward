@@ -6,7 +6,7 @@ license "MIT"
 version "0.1.1"
 
 dependency "dui" repository="git+https://github.com/dlang-supplemental/dui.git" version="c749a947e72ecc3369a2a5e29bdaf875ce8b66ad"
-dependency "devcentr-ui" repository="git+https://github.com/dev-centr/devcentr-ui.git" version="f3fb8027e1c88b4d8c3adb79d4633718be4478fa"
+dependency "devcentr-ui" repository="git+https://github.com/dev-centr/devcentr-ui.git" version="f9c24dd22e76c2328f91f46466720480a5739f59"
 dependency "dew" version="~>0.1.31"
 dependency "app-essentials" version="~>0.2.0"
 dependency "protorpc" version="~>0.1.1"
